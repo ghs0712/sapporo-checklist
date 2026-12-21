@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="삿포로 체크리스트">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#CFE4FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C162E" media="(prefers-color-scheme: dark)">
+<title>삿포로 촬영 체크리스트</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --ground: #E6F2FD;
+  --sky-top: #BFDDF9;
+  --sky-mid: #D8ECFD;
+  --sky-low: #EAF5FF;
+  --sky-bottom: #F7FBFF;
+  --sky-glow: rgb(255 255 255 / .82);
+  --hill-far: #D7E9FB;
+  --hill-near: #F4FAFF;
+  --hill-line: rgb(255 255 255 / .9);
+  --pine: #8FBCE3;
+  --pine-dark: #6FA3D4;
+  --pine-trunk: #8C9EB5;
+  --pine-snow: #FFFFFF;
+  --card: rgb(255 255 255 / .95);
+  --fill: #E8F1FB;
+  --text: #101826;
+  --quiet: #4C5B70;
+  --faint: #8795A9;
+  --key: #1D3E72;
+  --on-key: #FFFFFF;
+  --line: rgb(120 160 210 / .22);
+  --shadow: 0 8px 22px rgb(64 110 165 / .12);
+  --amber: #94400E;
+  --green: #15803D;
+  --red: #C81E1E;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0B1428;
+    --sky-top: #060B18;
+    --sky-mid: #0C162E;
+    --sky-low: #142342;
+    --sky-bottom: #1B2D52;
+    --sky-glow: rgb(120 165 255 / .16);
+    --hill-far: #12203C;
+    --hill-near: #1A2C50;
+    --hill-line: rgb(160 200 255 / .12);
+    --pine: #27466F;
+    --pine-dark: #1E3A60;
+    --pine-trunk: #44546E;
+    --pine-snow: #DCEBFF;
+    --card: rgb(23 33 55 / .94);
+    --fill: rgb(168 205 255 / .10);
+    --text: #F2F6FC;
+    --quiet: #B4C2DA;
+    --faint: #7F8EA8;
+    --key: #D9EAFF;
+    --on-key: #0E1B33;
+    --line: rgb(160 200 255 / .12);
+    --shadow: 0 10px 26px rgb(0 0 0 / .32);
+    --amber: #FBBF24;
+    --green: #4ADE80;
+    --red: #F87171;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--ground); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── 겨울 배경 (고정): 파스텔 설원 그라데이션 + 눈 언덕 + 소나무 + 눈 내리는 캔버스 ── */
+.winter-bg {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 72% at 16% -8%, var(--sky-glow) 0%, transparent 58%),
+    radial-gradient(90% 55% at 100% 2%, var(--sky-glow) 0%, transparent 52%),
+    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 34%, var(--sky-low) 66%, var(--sky-bottom) 100%);
+}
+.winter-hills {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  width: 100%;
+  height: clamp(110px, 24vh, 230px);
+  display: block;
+}
+.hill-far { fill: var(--hill-far); }
+.hill-near { fill: var(--hill-near); stroke: var(--hill-line); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.winter-pine {
+  position: absolute;
+  bottom: 6px;
+  display: block;
+  pointer-events: none;
+}
+.pine-a { left: 5%; width: 44px; height: 68px; }
+.pine-b { right: 7%; bottom: 10px; width: 34px; height: 52px; }
+.pine-body { fill: var(--pine); }
+.pine-body-dark { fill: var(--pine-dark); }
+.pine-snow { fill: var(--pine-snow); opacity: .92; }
+.pine-trunk { fill: var(--pine-trunk); }
+.snow-canvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+button, input { font: inherit; }
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── Hero: 삿포로 겨울 밤 배너 ── */
+.hero {
+  position: relative;
+  isolation: isolate;
+  border-radius: 20px;
+  padding: 20px;
+  color: #FFFFFF;
+  overflow: hidden;
+  background:
+    radial-gradient(85% 80% at 96% 2%, rgb(147 197 253 / .22) 0%, rgb(147 197 253 / 0) 58%),
+    radial-gradient(70% 70% at 100% 112%, rgb(125 211 252 / .18) 0%, rgb(125 211 252 / 0) 56%),
+    linear-gradient(155deg, #17294F 0%, #234A8E 50%, #2F62A8 100%);
+  box-shadow: 0 12px 28px rgb(38 78 150 / .28), inset 0 1px 0 rgb(255 255 255 / .18);
+}
+.hero-deco {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  color: #FFFFFF;
+}
+.hero-drift { fill: rgb(255 255 255 / .10); }
+.hero-drift-2 { fill: rgb(255 255 255 / .06); }
+@media (min-width: 560px) {
+  .hero-deco { left: auto; right: 0; width: 400px; }
+}
+.hero-deco .hs { animation: flakeFloat 7s ease-in-out infinite; }
+.hero-deco .hs2 { animation-duration: 9s; animation-delay: -3s; }
+.hero-deco .hs3 { animation-duration: 8s; animation-delay: -5s; }
+@keyframes flakeFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+.hero-title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.hero-mark {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  color: #DCEBFF;
+}
+.hero-sub {
+  position: relative;
+  z-index: 1;
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgb(255 255 255 / .88);
+}
+.hero-stat {
+  position: relative;
+  z-index: 1;
+  margin-top: 16px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hero-num {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.hero-num .of {
+  font-size: 18px;
+  font-weight: 500;
+  color: rgb(255 255 255 / .86);
+}
+.hero-pct {
+  font-size: 14px;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+.hero .track {
+  position: relative;
+  z-index: 1;
+  margin-top: 10px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .24);
+  overflow: hidden;
+}
+.hero .track-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FFFFFF 0%, #D6ECFF 100%);
+  transition: width 180ms ease-out;
+}
+.hero-pills {
+  position: relative;
+  z-index: 1;
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hero-pill {
+  font-size: 12px;
+  line-height: 1.3;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgb(10 24 54 / .34);
+  color: #FFFFFF;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
+}
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0;
+  min-width: 0;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  box-shadow: 0 2px 8px rgb(64 110 165 / .12), inset 0 0 0 1px var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background-color 120ms ease-out, color 120ms ease-out;
+}
+.tab:active { transform: scale(.97); }
+.tab[aria-selected="true"] {
+  background: var(--key);
+  color: var(--on-key);
+  box-shadow: 0 4px 12px rgb(29 62 114 / .28);
+}
+
+/* ── Surfaces ── */
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.track-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--key);
+  transition: width 180ms ease-out;
+}
+
+/* ── Day progress ── */
+.day-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.day-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.day-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.day-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--quiet);
+}
+.day-count {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.day-count b {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.day-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--quiet);
+}
+.day-pct { font-weight: 600; flex: 0 0 auto; }
+
+/* ── Place accordions ── */
+.place-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.place {
+  background: var(--card);
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.place-head {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 16px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "main chev" "meta chev";
+  column-gap: 10px;
+  row-gap: 6px;
+  align-items: center;
+  transition: transform 120ms ease-out, background-color 120ms ease-out;
+}
+.place-head:active {
+  transform: scale(.985);
+  background: var(--fill);
+}
+.place-main {
+  grid-area: main;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.time-badge {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.place-name {
+  min-width: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.place-meta {
+  grid-area: meta;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
+.cat-badge {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.place-count {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--quiet);
+}
+.chev {
+  grid-area: chev;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--quiet);
+  font-size: 20px;
+  line-height: 1;
+  transition: transform 160ms ease-out;
+}
+.place.open .chev { transform: rotate(180deg); }
+.place-body {
+  display: none;
+  padding: 0 16px 14px;
+}
+.place.open .place-body { display: block; }
+
+.tip {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.tip-tag {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+/* ── Checklist groups ── */
+.grp + .grp { margin-top: 14px; }
+.grp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 4px;
+}
+.grp-name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.grp-count {
+  font-size: 12px;
+  color: var(--quiet);
+}
+.grp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ── Rows & checkbox ── */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-height: 44px;
+  padding: 9px 6px;
+  border-radius: 12px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 120ms ease-out, background-color 120ms ease-out;
+}
+.row:active {
+  transform: scale(.99);
+  background: var(--fill);
+}
+.chk {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 1px 0 0;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 7px;
+  border: 1.5px solid var(--quiet);
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+.chk:checked {
+  background: var(--key);
+  border-color: var(--key);
+}
+.chk:checked::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  border: solid var(--on-key);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.row-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: opacity 140ms ease-out;
+}
+.row-meta {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--quiet);
+  transition: opacity 140ms ease-out;
+}
+.quota {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+.row.done .row-title {
+  text-decoration: line-through;
+  opacity: .45;
+}
+.row.done .row-meta { opacity: .45; }
+
+/* ── Static group cards ── */
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.card-pic {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.card-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+.card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.card-desc {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.card-count {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+
+/* ── Guide cards ── */
+.guide-card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.guide-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.guide-pic {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.guide-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.guide-desc {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.guide-step {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--fill);
+}
+.guide-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.guide-badge {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 11px;
+  font-weight: 600;
+}
+.guide-step p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--quiet);
+}
+
+/* ── Footer ── */
+.footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+.btn-reset {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--quiet);
+  box-shadow: 0 2px 8px rgb(64 110 165 / .12), inset 0 0 0 1px var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background-color 120ms ease-out, color 120ms ease-out;
+}
+.btn-reset:active { transform: scale(.97); }
+.btn-reset.confirming {
+  background: var(--red);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgb(200 30 30 / .3);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-deco .hs { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="flakeArm" d="M0 0V-10 M0 -6.4 L-2.4 -8.8 M0 -6.4 L2.4 -8.8 M0 -3.2 L-1.6 -4.8 M0 -3.2 L1.6 -4.8"/>
+    <g id="flake6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#flakeArm"/>
+      <use href="#flakeArm" transform="rotate(60)"/>
+      <use href="#flakeArm" transform="rotate(120)"/>
+      <use href="#flakeArm" transform="rotate(180)"/>
+      <use href="#flakeArm" transform="rotate(240)"/>
+      <use href="#flakeArm" transform="rotate(300)"/>
+      <circle r="1.1" fill="currentColor" stroke="none"/>
+    </g>
+  </defs>
+</svg>
+<div class="winter-bg" aria-hidden="true">
+  <svg class="winter-hills" viewBox="0 0 1440 300" preserveAspectRatio="none" focusable="false">
+    <path class="hill-far" d="M0 148 C 140 96 260 118 400 150 C 560 186 690 104 860 124 C 1030 144 1150 92 1290 120 C 1350 132 1400 142 1440 148 L1440 300 L0 300 Z"/>
+    <path class="hill-near" d="M0 210 C 170 178 330 204 520 218 C 700 231 850 186 1050 202 C 1220 215 1340 194 1440 206 L1440 300 L0 300 Z"/>
+  </svg>
+  <svg class="winter-pine pine-a" viewBox="0 0 60 92" focusable="false">
+    <path class="pine-body" d="M30 6 L46 34 L37 34 L52 60 L41 60 L56 84 L4 84 L19 60 L8 60 L23 34 L14 34 Z"/>
+    <path class="pine-snow" d="M30 6 L39 20.6 L30 17 L21 20.6 Z M14 34 L23 37 L30 34.5 L37 37 L46 34 L40 28.5 L30 31 L20 28.5 Z M8 60 L19 63 L30 60 L41 63 L52 60 L45 54 L30 57 L15 54 Z"/>
+    <rect class="pine-trunk" x="26" y="83" width="8" height="9" rx="2"/>
+  </svg>
+  <svg class="winter-pine pine-b" viewBox="0 0 60 92" focusable="false">
+    <path class="pine-body-dark" d="M30 6 L46 34 L37 34 L52 60 L41 60 L56 84 L4 84 L19 60 L8 60 L23 34 L14 34 Z"/>
+    <path class="pine-snow" d="M30 6 L39 20.6 L30 17 L21 20.6 Z M14 34 L23 37 L30 34.5 L37 37 L46 34 L40 28.5 L30 31 L20 28.5 Z M8 60 L19 63 L30 60 L41 63 L52 60 L45 54 L30 57 L15 54 Z"/>
+    <rect class="pine-trunk" x="26" y="83" width="8" height="9" rx="2"/>
+  </svg>
+  <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+</div>
+<div class="wrap">
+  <section class="hero">
+    <svg class="hero-deco" viewBox="0 0 400 230" preserveAspectRatio="xMaxYMin slice" aria-hidden="true" focusable="false">
+      <path class="hero-drift-2" d="M0 196 C 80 172 150 206 236 190 C 316 175 352 200 400 182 L400 230 L0 230 Z"/>
+      <path class="hero-drift" d="M0 214 C 70 198 150 222 232 210 C 310 199 356 216 400 206 L400 230 L0 230 Z"/>
+      <g fill="#FFFFFF" opacity=".5">
+        <circle cx="18" cy="26" r="1.2"/><circle cx="74" cy="52" r="1"/><circle cx="120" cy="18" r="1.3"/>
+        <circle cx="168" cy="74" r="0.9"/><circle cx="216" cy="34" r="1.1"/><circle cx="252" cy="96" r="1"/>
+        <circle cx="128" cy="120" r="1.1"/><circle cx="60" cy="104" r="0.9"/><circle cx="340" cy="140" r="1.1"/>
+        <circle cx="292" cy="58" r="1.2"/><circle cx="376" cy="64" r="0.9"/><circle cx="30" cy="170" r="1"/>
+      </g>
+      <g transform="translate(352 34) scale(1.5)" opacity=".34"><g class="hs hs1"><use href="#flake6"/></g></g>
+      <g transform="translate(296 92) scale(0.85)" opacity=".26"><g class="hs hs2"><use href="#flake6"/></g></g>
+      <g transform="translate(380 118) scale(0.75)" opacity=".22"><g class="hs hs3"><use href="#flake6"/></g></g>
+      <g transform="translate(318 166) scale(1.1)" opacity=".2"><g class="hs hs2"><use href="#flake6"/></g></g>
+      <g transform="translate(232 30) scale(0.65)" opacity=".22"><g class="hs hs3"><use href="#flake6"/></g></g>
+      <g transform="translate(372 198) scale(0.9)" opacity=".18"><g class="hs hs1"><use href="#flake6"/></g></g>
+      <g transform="translate(156 60) scale(0.55)" opacity=".16"><g class="hs hs2"><use href="#flake6"/></g></g>
+    </svg>
+    <h1 class="hero-title"><svg class="hero-mark" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><use href="#flake6"/></svg>삿포로·하코다테 촬영 체크리스트</h1>
+    <p class="hero-sub">12.25 출발 · 블로그 15편+ · 노페이스 부부 유튜브</p>
+    <div class="hero-stat">
+      <div class="hero-num"><span id="heroDone">0</span> <span class="of">/ <span id="heroTotal">0</span></span></div>
+      <div class="hero-pct" id="heroPct">0% 완료</div>
+    </div>
+    <div class="track"><div class="track-fill" id="heroBar"></div></div>
+    <div class="hero-pills">
+      <span class="hero-pill">하루 100~150장 · 가로:세로 반반</span>
+      <span class="hero-pill">영수증·가격표·시간표 같이 찍기</span>
+      <span class="hero-pill">얼굴 노출 X · 하루 15분 영상 루틴</span>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="촬영 체크리스트 구분"></nav>
+
+  <main id="view"></main>
+
+  <div class="footer-actions">
+    <button type="button" class="btn-reset" id="resetBtn">체크 초기화</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ───── 저장 키 ───── */
+  var STATIC_KEY = 'sapporo_shot_v1_';
+  var DAY_KEY = 'sapporo_day_v1_';
+  var OPEN_KEY = 'sapporo_open_v1_';
+  var TAB_KEY = 'sapporo_shot_tab';
+
+  var store = {
+    get: function (k) {
+      try { return localStorage.getItem(k); } catch (e) { return null; }
+    },
+    set: function (k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+    },
+    del: function (k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    }
+  };
+
+  /* ───── 날짜별 일정 (12/25~12/28) ───── */
+  var DAY_LIST = [
+    {
+      id: 'd25',
+      tab: '12/25 삿포로',
+      title: '12/25 (금) · 삿포로',
+      places: [
+        { time: '10:05', name: '인천국제공항', cat: '이동' },
+        { time: '12:45', name: '신치토세공항', cat: '이동' },
+        { time: '13:40', name: 'JR 삿포로 이동', cat: '기차' },
+        { time: '15:00', name: '퀸테사 호텔 삿포로 스스키노', cat: '숙소' },
+        { time: '15:30', name: '스미레', cat: '식당' },
+        { time: '16:15', name: '삿포로 시계탑', cat: '관광' },
+        { time: '16:40', name: '오도리공원', cat: '관광', tip: '12/25가 뮌헨 마켓(21:00 마감)·일루미네이션(24:00) 마지막 날! 마켓 먼저 → 일루미네이션 순서' },
+        { time: '17:20', name: '다누키코지', cat: '쇼핑' },
+        { time: '18:00', name: '카니쇼군', cat: '식당', tip: '18:30 예약(3인 예약) — 도착 후 호텔 프런트 통해 본점(011-222-2588) 실제 접수 여부 꼭 확인!' },
+        { time: '20:30', name: '스스키노 이자카야', cat: '식당' },
+        { time: '22:00', name: '편의점', cat: '쇼핑' },
+        { time: '22:30', name: '퀸테사 호텔', cat: '숙소' }
+      ]
+    },
+    {
+      id: 'd26',
+      tab: '12/26 오타루',
+      title: '12/26 (토) · 오타루',
+      places: [
+        { time: '08:00', name: '스프카레 샤라라', cat: '식당' },
+        { time: '09:00', name: '삿포로역 → 오타루', cat: '기차' },
+        { time: '10:00', name: '오타루 운하', cat: '관광' },
+        { time: '11:30', name: '마사즈시', cat: '식당' },
+        { time: '12:50', name: '사카이마치 거리', cat: '쇼핑' },
+        { time: '13:40', name: '오타루 오르골당', cat: '관광' },
+        { time: '14:20', name: '르타오 본점', cat: '식당' },
+        { time: '15:10', name: '사카이마치 기념품', cat: '쇼핑' },
+        { time: '16:15', name: '오타루 운하 야경', cat: '관광' },
+        { time: '17:15', name: '오타루역 → 삿포로', cat: '기차' },
+        { time: '18:30', name: '다루마 본점', cat: '식당' },
+        { time: '20:30', name: '스스키노 이자카야', cat: '식당' },
+        { time: '22:00', name: '편의점', cat: '쇼핑' },
+        { time: '22:30', name: '퀸테사 호텔', cat: '숙소' }
+      ]
+    },
+    {
+      id: 'd27',
+      tab: '12/27 하코다테',
+      title: '12/27 (일) · 하코다테',
+      places: [
+        { time: '07:30', name: '퀸테사 체크아웃', cat: '숙소' },
+        { time: '08:00', name: '삿포로역 에키벤', cat: '쇼핑' },
+        { time: '08:43', name: '특급 호쿠토', cat: '기차', tip: '08:43 출발 — 삿포로역 1F 서쪽 콩코스 지정석 발매기 종이 발권(QR·모바일 불가), 승차권 이름·QR 가리고 촬영' },
+        { time: '12:34', name: '프리미어 호텔 짐 보관', cat: '숙소' },
+        { time: '12:50', name: '노면전차', cat: '이동' },
+        { time: '13:10', name: '아지사이 본점', cat: '식당' },
+        { time: '14:10', name: '고료카쿠 타워', cat: '관광', tip: '별의 꿈 일루미네이션은 해자 바깥쪽 점등 — 일몰(16:11) 직후~17:30 전이 가장 잘 보임' },
+        { time: '15:20', name: '노면전차', cat: '이동' },
+        { time: '15:40', name: '프리미어 호텔 체크인', cat: '숙소' },
+        { time: '16:10', name: '노면전차', cat: '이동' },
+        { time: '16:20', name: '가네모리 붉은 벽돌 창고', cat: '쇼핑' },
+        { time: '17:00', name: '하코다테산 야경', cat: '관광', tip: '12월 일몰 16:06·야경 16:37 — 로프웨이 상행 30분+/하행 1시간 대기, 산정역 왼쪽 이사리비 공원 쪽이 덜 붐빔' },
+        { time: '18:45', name: '아사리 본점', cat: '식당' },
+        { time: '20:15', name: '택시 이동', cat: '이동' },
+        { time: '20:30', name: '이카세이 다이몬점', cat: '식당' },
+        { time: '22:00', name: '편의점', cat: '쇼핑' },
+        { time: '22:30', name: '프리미어 호텔', cat: '숙소' }
+      ]
+    },
+    {
+      id: 'd28',
+      tab: '12/28 귀국',
+      title: '12/28 (월) · 귀국',
+      places: [
+        { time: '08:00', name: '하코다테 아침시장', cat: '쇼핑' },
+        { time: '08:30', name: '우니 무라카미 본점', cat: '식당' },
+        { time: '09:30', name: '아침시장 기념품', cat: '쇼핑' },
+        { time: '10:30', name: '프리미어 호텔 짐 정리', cat: '숙소' },
+        { time: '11:00', name: '체크아웃·짐 보관', cat: '숙소' },
+        { time: '11:30', name: '럭키삐에로', cat: '식당' },
+        { time: '12:30', name: '보관한 짐 수령', cat: '숙소' },
+        { time: '13:00', name: '하코다테역 공항버스', cat: '이동' },
+        { time: '13:30', name: '하코다테공항', cat: '이동' },
+        { time: '14:30', name: '면세점·기념품', cat: '쇼핑', tip: '2026.11부터 사후 환급제 — 영수증 합산 5,000엔+, 공항 키오스크 여권 스캔(비짓재팬웹 선택)' },
+        { time: '16:30', name: '하코다테 → 인천', cat: '이동' },
+        { time: '19:30', name: '인천국제공항 도착', cat: '이동' }
+      ]
+    }
+  ];
+
+  var CAT_EMOJI = {
+    '이동': '🧭',
+    '식당': '🍽️',
+    '숙소': '🏨',
+    '기차': '🚆',
+    '관광': '📷',
+    '쇼핑': '🛍️'
+  };
+
+  /* ───── 카테고리별 촬영 템플릿 ───── */
+  var TEMPLATES = {
+    '식당': {
+      photo: ['외관·간판 정면', '메뉴판·가격 풀프레임', '음식 전체 상차림', '음식 클로즈업', '영수증'],
+      long: ['외관·간판 가로 10초', '거리 와이드 20초', '내부 전경 20초', '음식 등장 15초', '한입·대화 60~90초 연속', '총평 음성메모 20초'],
+      short: ['간판 세로 5초', '메뉴·가격 세로 5초', '음식 클로즈업 세로 5초', '한입 세로 5초']
+    },
+    '숙소': {
+      photo: ['외관·간판', '침대·창밖', '욕실·어메니티', '콘센트'],
+      long: ['외관·간판 가로 10초', '문 열고 들어가기 10초', '침대→창문→욕실 한 방향 이동', '가격·위치·재방문 총평'],
+      short: ['입구 세로 5초', '침대·창밖 세로 5초']
+    },
+    '기차': {
+      photo: ['역명판·전광판', '시간표·요금표', '승차권 (이름·QR 가리기)', '좌석·콘센트'],
+      long: ['역명판·전광판 가로 10초', '열차 들어오기 5초', '좌석·다리공간', '차창 풍경 가로 10초', '도착역 간판'],
+      short: ['전광판 세로 5초', '차창 풍경 세로 10초']
+    },
+    '관광': {
+      photo: ['간판·입구', '대표 장면', '가격·입장료'],
+      long: ['외관·간판 가로 10초', '거리 와이드 20초', '사람 1/3 구도', '한 줄 총평 음성메모'],
+      short: ['간판 세로 5초', '대표 장면 세로 5초']
+    },
+    '쇼핑': {
+      photo: ['외관·간판', '대표 상품', '가격표', '영수증'],
+      long: ['외관·간판 가로 10초', '거리·내부 전경', '손으로 집는 컷', '한 줄 총평'],
+      short: ['간판 세로 5초', '상품·가격 세로 5초']
+    },
+    '이동': {
+      photo: ['간판·전광판', '시간표·요금'],
+      long: ['간판·전광판 가로 10초', '타는 장면', '창밖·좌석', '도착 간판'],
+      short: ['전광판 세로 5초', '창밖 세로 5초']
+    }
+  };
+
+  var CHECK_GROUPS = [
+    { key: 'photo', label: '📸 사진' },
+    { key: 'long', label: '🎬 롱폼(가로)' },
+    { key: 'short', label: '📱 숏폼(세로)' }
+  ];
+
+  /* ───── 기존 체크리스트 (탭) ───── */
+  var GROUPS = [
+    {
+      id: 'must',
+      title: '⭐ 지나면 다시 못 찍는 필수 컷 (8종)',
+      desc: '출국 전 화면 캡처부터 현지 그 순간에만 찍히는 컷 · 최우선 체크',
+      pic: '_platform/pictures/checklist-clipboard.png',
+      items: [
+        { id: 'm_vjw', title: '[출국 전] 비짓재팬웹 등록 화면 & QR 캡처', quota: '필수 캡처', meta: '입국심사·세관 QR 최종 화면 + 단계별 캡처 (공항 도착 후엔 다시 못 찍음)' },
+        { id: 'm_pack', title: '[출국 전날 밤] 집에서 캐리어 짐싸기 3분', quota: '가로 영상', meta: '방수부츠·장갑·보조배터리 챙기며 짝꿍이랑 수다 (유튜브 오프닝용)' },
+        { id: 'm_kiosk', title: '[출국 당일] 공항 셀프체크인 · 수하물 · 탑승권', quota: '사진+세로', meta: '키오스크 화면 · 위탁 무게 · 게이트 앞 (출국장 넘어가면 끝)' },
+        { id: 'm_room', title: '[체크인 직후] 숙소 문 열자마자 룸투어', quota: '가로 2분', meta: '짐 풀고 어지르기 전 깨끗한 방 상태 1번에 찍기' },
+        { id: 'm_xmas', title: '[12/25 당일만!] 삿포로 크리스마스 마켓 마지막 날', quota: '사진+영상', meta: '오도리 1·2초메 21시 마감(LO 20:45) · 일루미네이션 24시 종료' },
+        { id: 'm_kani', title: '[12/25 18:30] 카니쇼군 오토리저브 현장 검증', quota: '필수 기록', meta: '호텔 프런트 전화 확인(011-222-2588) · 실제 입장 여부/대기' },
+        { id: 'm_ticket', title: '[발권 순간] 삿포로역 서쪽 발권기 & 종이 지정석표', quota: '사진+세로', meta: '기차 타기 전 깨끗한 표 상태일 때 찍기 (개찰구 통과 전후)' },
+        { id: 'm_receipt', title: '[결제 직후] 모든 식당·편의점·교통 영수증', quota: '매번 필수', meta: '버리거나 구겨지기 전에 테이블 위에서 바로 1장 찍기' }
+      ]
+    },
+    {
+      id: 'gear',
+      title: '🎒 삿포로(-14°C) 맞춤 준비물 (8종)',
+      desc: '현재 보유 장비(아이폰 + 울란지 맥세이프 삼각대) 기준 최선 세팅',
+      pic: '_platform/pictures/suitcase.png',
+      items: [
+        { id: 'g_cable', title: '90도(ㄱ자) C타입 충전 케이블', quota: '강력 추천', meta: '삼각대에 폰 세로로 꽂고 충전할 때 단자가 안 꺾이게 하는 꺾인 잭 (다이소/쿠팡 2~5천원)' },
+        { id: 'g_battery', title: '보조배터리 (1인 2개 이하 · 무조건 기내 반입)', quota: '한파 필수', meta: '영하 14도에선 아이폰 배터리 급방전 · 위탁수하물 절대 금지 · 기내 사용 금지' },
+        { id: 'g_plug', title: '110V 돼지코 어댑터 + 소형 멀티탭', quota: '2개 이상', meta: '폰 2대+보조배터리 밤새 동시에 충전하려면 작은 멀티탭 1개 챙기면 꿀' },
+        { id: 'g_gloves', title: '스마트폰 터치 방한 장갑 + 붙이는/흔드는 핫팩', quota: '생존템', meta: '맨손 촬영 1분이면 손 얼음 · 엄지/검지 빠지거나 터치되는 장갑 + 폰 뒷면용 핫팩' },
+        { id: 'g_shoes', title: '방수 부츠(또는 방한화) + 탈부착 아이젠', quota: '대설 대비', meta: '12/25~26 대설·빙판길 예보 · 운동화/어그는 눈 젖으면 발 시림' },
+        { id: 'g_ulanzi', title: '울란지 맥세이프 삼각대 (+ 짝꿍 폰용 맥세이프 링)', quota: '보유 장비', meta: '짝꿍 폰에 맥세이프 케이스 없으면 얇은 맥세이프 링 스티커 1개 붙이기' },
+        { id: 'g_pouch', title: '지퍼백 몇 장 & 렌즈 닦는 천(안경닦이)', quota: '눈/습기', meta: '눈 오다 실내 들어가면 렌즈 김 서림 · 안경닦이 주머니에 필수' },
+        { id: 'g_sim', title: '일본 eSIM/유심 + 트래블로그·트래블월렛 실물카드', quota: '결제/통신', meta: '출국 전 QR 등록 · 세븐뱅크 ATM 출금용 실물카드 챙기기' }
+      ]
+    },
+    {
+      id: 'common',
+      title: '일본 공통 정보글 사진 (10종)',
+      desc: '일본 전역 글로 계속 재활용할 컷 · 비짓재팬 제외',
+      pic: '_platform/pictures/camera.png',
+      items: [
+        { id: 'c_atm', title: '세븐뱅크 ATM 출금', quota: '7~8장', meta: '기기 외관 · 한국어 선택 · 수수료 화면 · 현금/영수증' },
+        { id: 'c_taxi', title: '택시 · 우버 / GO 호출', quota: '6~7장', meta: '호출 앱 화면 · 정차 위치 · 미터기 · 결제 영수증' },
+        { id: 'c_plug', title: '110V 콘센트 · 돼지코', quota: '4~5장', meta: '숙소 벽면 콘센트 · 어댑터 꽂은 모습 · 멀티탭' },
+        { id: 'c_train', title: '기차표 · 스이카 · 코인로커', quota: '8~10장', meta: '발매기 화면 · 종이표 · 개찰구 · 로커 크기/요금표' },
+        { id: 'c_tax', title: '돈키호테 · 드럭스토어 면세', quota: '7~8장', meta: '여권 스캔 · 면세 포장 · 합산 영수증 · 환급 안내' },
+        { id: 'c_food', title: '식당 주문 · 오토시 · 동전 트레이', quota: '6~7장', meta: '메뉴판/태블릿 · 기본 안주 · 계산대 트레이' },
+        { id: 'c_cvs', title: '편의점 3사 · 세이코마트', quota: '10장+', meta: '매장 간판 · 신상 간식 · 핫셰프 · 가격표 클로즈업' },
+        { id: 'c_hotel', title: '호텔 어메니티 바 · 코인세탁기', quota: '5~6장', meta: '로비 어메니티 · 세탁기 요금/세제 · 전자레인지·제빙기' },
+        { id: 'c_vending', title: '자판기 · IC카드 터치결제', quota: '4~5장', meta: '모바일 스이카/애플페이 결제 · 음료 가격표' },
+        { id: 'c_airport', title: '공항 셀프체크인 · 수하물 · 면세 수령', quota: '6~8장', meta: '키오스크 화면 · 수하물 무게 · 출국장 동선' },
+        { id: 'c_kaldi', title: '칼디(KALDI) 매장 · 추천템 쇼핑', quota: '6~8장', meta: '매장 입구 · 인기 스프레드/소스 진열대 · 영수증·개봉샷' }
+      ]
+    }
+  ];
+
+  var IPHONE_BLOCKS = [
+    {
+      title: '아이폰 사진·영상 공략집 (유튜브 44편 분석)',
+      desc: '출발 전 5분 세팅 + 현장에서 3초 만에 보는 구도·노출 공식',
+      steps: [
+        { head: '0. 출발 전 5분 폰 세팅', badge: '1회 설정', body: '격자·수준기 ON / 렌즈 수정·접사 제어기 ON / 더 빠른 촬영 우선 처리 OFF / 포맷 고효율성(HEIF)·24MP·ProRes OFF / 설정 유지(카메라·노출) ON / 비디오 가로 4K 30fps·세로 1080p 30fps·HDR OFF·자동 FPS OFF·카메라·화밸 잠금 ON·안정화 향상 ON' },
+        { head: '1. 풍경 · 설경 · 야경', badge: '1x 기본', body: '하늘:땅 2:1 또는 1:2(5:5 금지) · 눈만 가득하면 밝기 +0.3~+1 / 하늘·조명 같이 나오면 하늘 탭하고 -0.3~-0.7. 야경은 1x 고정 + 달 아이콘 최대 + 밝은 등 길게 눌러 AE/AF 잠금 후 밝기 ↓ + 카운트다운 끝까지 정지.' },
+        { head: '2. 인물 (짝꿍 예쁘게)', badge: '2x / 3x', body: '가슴 높이 · 2.5~3m 뒤에서 2x/3x 줌(1x 근접 왜곡 금지) · 발끝은 아래 가로선 근처 · 얼굴은 중앙~살짝 위 · 짙은 배경 앞에서 계속 말 걸며 연사(왼쪽 얼굴이 잘 나옴).' },
+        { head: '3. 음식 (라멘 · 스프카레)', badge: '2x · 45°', body: '1x 바짝 대지 말고 한 발 물러서 2x 줌 · 그릇 요리는 45°, 전체 테이블은 90° 탑뷰 · 빛이 내 등 뒤가 아닌 옆/뒤에서 오게 창가 자리 · 플래시 OFF · 국물 하이라이트 탭 후 밝기 살짝 ↓.' },
+        { head: '4. 영상 세팅 & 브이로그', badge: 'AE/AF 잠금', body: '화면 2초 꾹 눌러 AE/AF 잠금 + 밝기 -0.5~-0.7 · 1~2초 멈춘 뒤 5~10초 천천히 움직이고 1~2초 뒤 정지 · 시네마틱/액션 모드는 밤·실내 노이즈 심해 낮에만 · 실내 조명 줄무늬 뜨면 PAL(25fps) ON.' },
+        { head: '5. 삿포로 현장 1초 요약', badge: '실전 적용', body: '오도리 마켓(1x 야간모드·전구 -0.7) / 하코다테산·모이와야마(난간 고정 최대30초 + 2x 1장) / 아침시장 카이센동(창가 빛 옆/뒤 + 2x 45°) / 모토마치(가슴 높이 2.5m 2x/3x).' }
+      ]
+    }
+  ];
+
+  var GUIDE_BLOCKS = [
+    {
+      title: '윤티피(20.7만) · 째링(14.4만) · 부라도커플(12.4만) 핵심 공식',
+      desc: '초보자도 현장에서 그대로 따라 찍는 4단계 루틴',
+      steps: [
+        { head: '1. 출발 전날 밤: 짐 싸면서 수다 3분', badge: '이탈 방지', body: '방수 신발·장갑·보조배터리 챙기며 짝꿍이랑 티키타카 오디오만 따두면 인트로 다음 3분이 저절로 채워져요.' },
+        { head: '2. 도착·입장: 사진 먼저 3장 → 영상 5초씩 2컷', badge: '멘붕 방지', body: '블로그용 사진(외관·메뉴판·음식 전체)부터 먼저 찍고, 그다음 영상으로 문 여는 손 + 메뉴 고르는 손가락 5초씩만 찍으세요.' },
+        { head: '3. 음식 앞: 풀샷 1컷 + 젓가락 들어올려 클로즈업 1컷', badge: '노페이스', body: '먹는 얼굴 대신 테이블에 맥세이프 삼각대 세워두고 음식+손+둘의 목소리만 담아요. 씹는 동안엔 컵이나 창밖 눈을 비추고 오디오만 얹으면 돼요.' },
+        { head: '4. 이동·풍경: 가로 롱폼 7초 + 세로 쇼츠 5초 따로', badge: '분리 촬영', body: '크롭하려고 중앙 구도 맞추는 것보다 가로(롱폼용) 찍고 바로 돌려서 세로(쇼츠·릴스용) 5초 찍는 게 훨씬 편하고 깔끔해요.' },
+        { head: '5. 조회수 치트키 3가지 (절대 자르지 말기)', badge: '댓글 폭발', body: '① 숙소 문 열자마자 짐 풀기 전 룸투어 ② 세이코마트 야식 털이 ③ 문 닫힌 가게·길 헤맨 해프닝(현장 리액션 그대로 살리기).' }
+      ]
+    }
+  ];
+
+  /* ───── 탭 구성 ───── */
+  var DAY_MAP = {};
+  DAY_LIST.forEach(function (d) { DAY_MAP[d.id] = d; });
+  var GROUP_MAP = {};
+  GROUPS.forEach(function (g) { GROUP_MAP[g.id] = g; });
+
+  var TABS = [
+    { id: 'gear', label: '🎒 준비물' },
+    { id: 'must', label: '⭐ 필수' },
+    { id: 'common', label: '🇯🇵 일본공통' }
+  ];
+  DAY_LIST.forEach(function (d) { TABS.push({ id: d.id, label: d.tab }); });
+  TABS.push({ id: 'iphone', label: '📱 아이폰' });
+  TABS.push({ id: 'guide', label: '🎬 촬영 공식' });
+
+  var FIRST_TAB = TABS[0].id;
+
+  var tabsEl = document.getElementById('tabs');
+  var view = document.getElementById('view');
+  var heroDoneEl = document.getElementById('heroDone');
+  var heroTotalEl = document.getElementById('heroTotal');
+  var heroPctEl = document.getElementById('heroPct');
+  var heroBarEl = document.getElementById('heroBar');
+  var resetBtn = document.getElementById('resetBtn');
+
+  var activeTab = FIRST_TAB;
+  try {
+    var savedTab = sessionStorage.getItem(TAB_KEY);
+    if (savedTab && TABS.some(function (t) { return t.id === savedTab; })) {
+      activeTab = savedTab;
+    } else if (savedTab) {
+      sessionStorage.removeItem(TAB_KEY);
+    }
+  } catch (e) {}
+
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function dayItemKey(dayId, placeIdx, grpKey, itemIdx) {
+    return DAY_KEY + dayId + ':' + placeIdx + ':' + grpKey + ':' + itemIdx;
+  }
+
+  function openKey(dayId, placeIdx) {
+    return OPEN_KEY + dayId + ':' + placeIdx;
+  }
+
+  function placeStats(dayId, placeIdx) {
+    var place = DAY_MAP[dayId].places[placeIdx];
+    var tpl = TEMPLATES[place.cat];
+    var groups = {};
+    var done = 0;
+    var total = 0;
+    CHECK_GROUPS.forEach(function (g) {
+      var list = tpl[g.key];
+      var gd = 0;
+      for (var i = 0; i < list.length; i++) {
+        if (store.get(dayItemKey(dayId, placeIdx, g.key, i)) === '1') gd++;
+      }
+      groups[g.key] = { done: gd, total: list.length };
+      done += gd;
+      total += list.length;
+    });
+    return { done: done, total: total, groups: groups };
+  }
+
+  function dayStats(dayId) {
+    var day = DAY_MAP[dayId];
+    var places = [];
+    var done = 0;
+    var total = 0;
+    for (var i = 0; i < day.places.length; i++) {
+      var ps = placeStats(dayId, i);
+      places.push(ps);
+      done += ps.done;
+      total += ps.total;
+    }
+    return { done: done, total: total, places: places };
+  }
+
+  function renderTabs() {
+    var html = '';
+    TABS.forEach(function (t) {
+      var on = t.id === activeTab;
+      html += '<button type="button" class="tab" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-tab="' + t.id + '">' + esc(t.label) + '</button>';
+    });
+    tabsEl.innerHTML = html;
+  }
+
+  function markActiveTab(scrollToIt) {
+    var cur = null;
+    Array.prototype.forEach.call(tabsEl.querySelectorAll('.tab'), function (b) {
+      var on = b.getAttribute('data-tab') === activeTab;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) cur = b;
+    });
+    if (scrollToIt && cur && cur.scrollIntoView) {
+      try { cur.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+    }
+  }
+
+  function renderPlace(dayId, place, idx) {
+    var tpl = TEMPLATES[place.cat];
+    var isOpen = store.get(openKey(dayId, idx)) === '1';
+    var ps = placeStats(dayId, idx);
+    var bodyId = 'place-body-' + dayId + '-' + idx;
+    var html = '';
+
+    html += '<section class="place' + (isOpen ? ' open' : '') + '" data-day="' + dayId + '" data-place="' + idx + '">';
+    html += '<button type="button" class="place-head" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + bodyId + '">';
+    html += '<span class="place-main"><span class="time-badge">' + esc(place.time) + '</span><span class="place-name">' + esc(place.name) + '</span></span>';
+    html += '<span class="place-meta"><span class="cat-badge">' + (CAT_EMOJI[place.cat] || '') + ' ' + esc(place.cat) + '</span><span class="place-count js-place-count">' + ps.done + '/' + ps.total + ' 완료 · 눌러서 ' + (isOpen ? '접기' : '열기') + '</span></span>';
+    html += '<span class="chev" aria-hidden="true">⌄</span>';
+    html += '</button>';
+    html += '<div class="place-body" id="' + bodyId + '">';
+
+    if (place.tip) {
+      html += '<p class="tip"><span class="tip-tag">현장 팁</span>' + esc(place.tip) + '</p>';
+    }
+
+    CHECK_GROUPS.forEach(function (g) {
+      var items = tpl[g.key];
+      var gs = ps.groups[g.key];
+      html += '<div class="grp" data-grp="' + g.key + '">';
+      html += '<div class="grp-head"><span class="grp-name">' + g.label + '</span><span class="grp-count js-grp-count">' + gs.done + '/' + gs.total + '</span></div>';
+      html += '<div class="grp-list">';
+      items.forEach(function (text, i) {
+        var key = dayItemKey(dayId, idx, g.key, i);
+        var checked = store.get(key) === '1';
+        html += '<label class="row' + (checked ? ' done' : '') + '">';
+        html += '<input type="checkbox" class="chk" data-key="' + esc(key) + '"' + (checked ? ' checked' : '') + '>';
+        html += '<span class="row-text"><span class="row-title">' + esc(text) + '</span></span>';
+        html += '</label>';
+      });
+      html += '</div></div>';
+    });
+
+    html += '</div></section>';
+    return html;
+  }
+
+  function renderDay(day) {
+    var st = dayStats(day.id);
+    var pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+    var html = '';
+
+    html += '<section class="day-top card">';
+    html += '<div class="day-top-row">';
+    html += '<div><h2 class="day-title">' + esc(day.title) + '</h2><p class="day-sub">장소 ' + day.places.length + '곳 · 촬영 항목 ' + st.total + '개</p></div>';
+    html += '<div class="day-count"><b class="js-day-done">' + st.done + '</b> / <span class="js-day-total">' + st.total + '</span> 완료</div>';
+    html += '</div>';
+    html += '<div class="track" role="progressbar" aria-label="' + esc(day.tab) + ' 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="track-fill js-day-bar" style="width:' + pct + '%"></div></div>';
+    html += '<div class="day-foot"><span class="day-pct js-day-pct">' + pct + '%</span><span>장소 카드를 누르면 체크리스트가 펼쳐져요</span></div>';
+    html += '</section>';
+
+    html += '<div class="place-list" style="margin-top:10px">';
+    day.places.forEach(function (place, idx) {
+      html += renderPlace(day.id, place, idx);
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function renderGroupSection(group) {
+    var done = 0;
+    group.items.forEach(function (it) {
+      if (store.get(STATIC_KEY + it.id) === '1') done++;
+    });
+    var html = '<section class="card">';
+    html += '<div class="card-head">';
+    html += '<img class="card-pic" src="' + group.pic + '" alt="" onerror="this.remove()">';
+    html += '<div class="card-title-wrap"><h2 class="card-title">' + esc(group.title) + '</h2><p class="card-desc">' + esc(group.desc) + '</p></div>';
+    html += '<div class="card-count" data-group-count="' + group.id + '">' + done + ' / ' + group.items.length + '</div>';
+    html += '</div><div class="list">';
+    group.items.forEach(function (it) {
+      var key = STATIC_KEY + it.id;
+      var checked = store.get(key) === '1';
+      html += '<label class="row' + (checked ? ' done' : '') + '">';
+      html += '<input type="checkbox" class="chk" data-key="' + esc(key) + '"' + (checked ? ' checked' : '') + '>';
+      html += '<span class="row-text"><span class="row-title">' + esc(it.title) + '<span class="quota">' + esc(it.quota) + '</span></span><span class="row-meta">' + esc(it.meta) + '</span></span>';
+      html += '</label>';
+    });
+    html += '</div></section>';
+    return html;
+  }
+
+  function renderGuideSteps(blocks, pic) {
+    return blocks.map(function (block) {
+      var html = '<section class="guide-card">';
+      html += '<div class="guide-head"><img class="guide-pic" src="' + pic + '" alt="" onerror="this.remove()"><div><h2 class="guide-title">' + esc(block.title) + '</h2><p class="guide-desc">' + esc(block.desc) + '</p></div></div>';
+      block.steps.forEach(function (st) {
+        html += '<div class="guide-step"><div class="guide-step-head"><span>' + esc(st.head) + '</span><span class="guide-badge">' + esc(st.badge) + '</span></div><p>' + esc(st.body) + '</p></div>';
+      });
+      html += '</section>';
+      return html;
+    }).join('');
+  }
+
+  function renderView() {
+    if (DAY_MAP[activeTab]) {
+      view.innerHTML = renderDay(DAY_MAP[activeTab]);
+    } else if (GROUP_MAP[activeTab]) {
+      view.innerHTML = renderGroupSection(GROUP_MAP[activeTab]);
+    } else if (activeTab === 'iphone') {
+      view.innerHTML = renderGuideSteps(IPHONE_BLOCKS, '_platform/pictures/camera.png');
+    } else if (activeTab === 'guide') {
+      view.innerHTML = renderGuideSteps(GUIDE_BLOCKS, '_platform/pictures/clapperboard.png');
+    } else {
+      activeTab = FIRST_TAB;
+      try { sessionStorage.setItem(TAB_KEY, activeTab); } catch (e) {}
+      view.innerHTML = renderGroupSection(GROUP_MAP[activeTab]);
+    }
+    refresh();
+  }
+
+  function setText(el, txt) {
+    if (el) el.textContent = txt;
+  }
+
+  function refresh() {
+    var heroDone = 0;
+    var heroTotal = 0;
+
+    GROUPS.forEach(function (g) {
+      var d = 0;
+      g.items.forEach(function (it) {
+        if (store.get(STATIC_KEY + it.id) === '1') d++;
+      });
+      heroDone += d;
+      heroTotal += g.items.length;
+      Array.prototype.forEach.call(view.querySelectorAll('[data-group-count="' + g.id + '"]'), function (el) {
+        el.textContent = d + ' / ' + g.items.length;
+      });
+    });
+
+    var statsById = {};
+    DAY_LIST.forEach(function (day) {
+      var st = dayStats(day.id);
+      statsById[day.id] = st;
+      heroDone += st.done;
+      heroTotal += st.total;
+    });
+
+    setText(heroDoneEl, String(heroDone));
+    setText(heroTotalEl, String(heroTotal));
+    var heroPct = heroTotal ? Math.round((heroDone / heroTotal) * 100) : 0;
+    setText(heroPctEl, heroPct + '% 완료');
+    if (heroBarEl) heroBarEl.style.width = heroPct + '%';
+
+    if (DAY_MAP[activeTab]) {
+      var stDay = statsById[activeTab];
+      var pctDay = stDay.total ? Math.round((stDay.done / stDay.total) * 100) : 0;
+      setText(view.querySelector('.js-day-done'), String(stDay.done));
+      setText(view.querySelector('.js-day-total'), String(stDay.total));
+      setText(view.querySelector('.js-day-pct'), pctDay + '%');
+      var dayBar = view.querySelector('.js-day-bar');
+      if (dayBar) dayBar.style.width = pctDay + '%';
+
+      Array.prototype.forEach.call(view.querySelectorAll('.place'), function (card) {
+        var dayId = card.getAttribute('data-day');
+        var idx = Number(card.getAttribute('data-place'));
+        var ps = statsById[dayId].places[idx];
+        var isOpen = card.classList.contains('open');
+        var countEl = card.querySelector('.js-place-count');
+        if (countEl) countEl.textContent = ps.done + '/' + ps.total + ' 완료 · 눌러서 ' + (isOpen ? '접기' : '열기');
+        Array.prototype.forEach.call(card.querySelectorAll('.grp'), function (grp) {
+          var gs = ps.groups[grp.getAttribute('data-grp')];
+          if (!gs) return;
+          var gc = grp.querySelector('.js-grp-count');
+          if (gc) gc.textContent = gs.done + '/' + gs.total;
+        });
+      });
+    }
+  }
+
+  /* ───── 이벤트 ───── */
+  tabsEl.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.tab') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-tab');
+    if (!id || id === activeTab) return;
+    activeTab = id;
+    try { sessionStorage.setItem(TAB_KEY, activeTab); } catch (err) {}
+    markActiveTab(false);
+    renderView();
+  });
+
+  view.addEventListener('change', function (e) {
+    var input = e.target;
+    if (!input || input.type !== 'checkbox' || !input.getAttribute('data-key')) return;
+    var key = input.getAttribute('data-key');
+    if (input.checked) store.set(key, '1');
+    else store.del(key);
+    var row = input.closest ? input.closest('.row') : null;
+    if (row) row.classList.toggle('done', input.checked);
+    refresh();
+  });
+
+  view.addEventListener('click', function (e) {
+    var head = e.target.closest ? e.target.closest('.place-head') : null;
+    if (!head) return;
+    var card = head.closest('.place');
+    if (!card) return;
+    var dayId = card.getAttribute('data-day');
+    var idx = card.getAttribute('data-place');
+    var willOpen = !card.classList.contains('open');
+    card.classList.toggle('open', willOpen);
+    head.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    if (willOpen) store.set(openKey(dayId, idx), '1');
+    else store.del(openKey(dayId, idx));
+    refresh();
+  });
+
+  var resetArmed = false;
+  var resetTimer = null;
+
+  function disarmReset() {
+    resetArmed = false;
+    clearTimeout(resetTimer);
+    resetBtn.classList.remove('confirming');
+    resetBtn.textContent = '체크 초기화';
+  }
+
+  resetBtn.addEventListener('click', function () {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetBtn.classList.add('confirming');
+      resetBtn.textContent = '한 번 더 누르면 전체 초기화';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(disarmReset, 3000);
+      return;
+    }
+    var toRemove = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && (k.indexOf(STATIC_KEY) === 0 || k.indexOf(DAY_KEY) === 0)) toRemove.push(k);
+      }
+    } catch (e) {}
+    toRemove.forEach(function (k) { store.del(k); });
+    disarmReset();
+    Array.prototype.forEach.call(view.querySelectorAll('input.chk'), function (cb) {
+      cb.checked = false;
+      var row = cb.closest ? cb.closest('.row') : null;
+      if (row) row.classList.remove('done');
+    });
+    refresh();
+  });
+
+  renderTabs();
+  markActiveTab(true);
+  renderView();
+})();
+
+/* ───── ❄ 삿포로 눈 내리는 배경 (캔버스 눈송이) ───── */
+(function () {
+  'use strict';
+  if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') return;
+  var canvas = document.getElementById('snowCanvas');
+  if (!canvas || typeof canvas.getContext !== 'function') return;
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  if (typeof requestAnimationFrame !== 'function' || typeof window === 'undefined') return;
+
+  var mqMotion = null;
+  var mqDark = null;
+  try {
+    if (window.matchMedia) {
+      mqMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+    }
+  } catch (e) {}
+
+  var reduced = !!(mqMotion && mqMotion.matches);
+  var dark = !!(mqDark && mqDark.matches);
+  var W = 0, H = 0, DPR = 1, SIZE = 1;
+  var flakes = [];
+  var rafId = 0;
+  var lastT = 0;
+  var running = false;
+  var TAU = Math.PI * 2;
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  function spawn(f, initial, forceHex) {
+    f.hex = typeof forceHex === 'boolean' ? forceHex : (Math.random() < 0.16);
+    f.bx = rnd(-20, W + 20);
+    f.y = initial ? rnd(-20, H) : rnd(-30, -8);
+    f.phase = rnd(0, TAU);
+    f.vx = rnd(-4, 4);
+    if (f.hex) {
+      f.r = rnd(4.2, 8.0) * SIZE;
+      f.vy = rnd(10, 20);
+      f.sway = rnd(9, 20);
+      f.sw = rnd(0.35, 0.7);
+      f.rot = rnd(0, TAU);
+      f.vr = rnd(-0.4, 0.4);
+      f.alpha = rnd(0.62, 0.95);
+    } else {
+      f.r = rnd(0.9, 2.6) * SIZE;
+      f.vy = rnd(13, 38);
+      f.sway = rnd(6, 20);
+      f.sw = rnd(0.4, 1.0);
+      f.rot = 0;
+      f.vr = 0;
+      f.alpha = rnd(0.42, 0.9);
+    }
+  }
+
+  function build() {
+    var area = W * H;
+    var dotN = clamp(Math.round(area / 6800), 22, 78);
+    var hexN = clamp(Math.round(area / 95000), 3, 11);
+    SIZE = clamp(W / 400, 0.85, 1.2);
+    flakes = [];
+    var i, f;
+    for (i = 0; i < hexN; i++) {
+      f = {};
+      spawn(f, true, true);
+      flakes.push(f);
+    }
+    for (i = 0; i < dotN; i++) {
+      f = {};
+      spawn(f, true, false);
+      flakes.push(f);
+    }
+  }
+
+  function hexPath(r) {
+    ctx.beginPath();
+    for (var i = 0; i < 6; i++) {
+      var a = i * Math.PI / 3;
+      var ux = Math.cos(a), uy = Math.sin(a);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(ux * r, uy * r);
+      var ts = [0.56, 0.84];
+      var ls = [0.30, 0.20];
+      for (var j = 0; j < 2; j++) {
+        var bx = ux * r * ts[j];
+        var by = uy * r * ts[j];
+        var bl = r * ls[j];
+        var a1 = a + Math.PI / 3;
+        var a2 = a - Math.PI / 3;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a1) * bl, by + Math.sin(a1) * bl);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a2) * bl, by + Math.sin(a2) * bl);
+      }
+    }
+  }
+
+  function drawDot(f, x) {
+    ctx.beginPath();
+    ctx.arc(x, f.y, f.r, 0, TAU);
+    ctx.fillStyle = dark
+      ? 'rgba(226,240,255,' + f.alpha.toFixed(3) + ')'
+      : 'rgba(255,255,255,' + f.alpha.toFixed(3) + ')';
+    ctx.fill();
+    if (!dark) {
+      ctx.lineWidth = 0.7;
+      ctx.strokeStyle = 'rgba(120,170,222,' + (f.alpha * 0.55).toFixed(3) + ')';
+      ctx.stroke();
+    }
+  }
+
+  function drawHex(f, x) {
+    ctx.save();
+    ctx.translate(x, f.y);
+    ctx.rotate(f.rot);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    hexPath(f.r);
+    if (!dark) {
+      ctx.lineWidth = Math.max(1.7, f.r * 0.34);
+      ctx.strokeStyle = 'rgba(116,166,220,' + (f.alpha * 0.5).toFixed(3) + ')';
+      ctx.stroke();
+    }
+    ctx.lineWidth = Math.max(0.9, f.r * 0.17);
+    ctx.strokeStyle = dark
+      ? 'rgba(226,240,255,' + f.alpha.toFixed(3) + ')'
+      : 'rgba(255,255,255,' + f.alpha.toFixed(3) + ')';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(1, f.r * 0.16), 0, TAU);
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      var x = f.bx + Math.sin(f.phase) * f.sway;
+      if (x < -30 || x > W + 30) continue;
+      if (f.hex) drawHex(f, x);
+      else drawDot(f, x);
+    }
+  }
+
+  function step(dt) {
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.phase += f.sw * dt;
+      f.bx += f.vx * dt;
+      f.y += f.vy * dt;
+      if (f.hex) f.rot += f.vr * dt;
+      if (f.y > H + 24) {
+        spawn(f, false);
+      } else if (f.bx < -40) {
+        f.bx = W + 30;
+      } else if (f.bx > W + 40) {
+        f.bx = -30;
+      }
+    }
+  }
+
+  function frame(t) {
+    if (!running) return;
+    var dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0.016;
+    lastT = t;
+    step(dt);
+    draw();
+    rafId = window.requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (running || reduced) return;
+    running = true;
+    lastT = 0;
+    rafId = window.requestAnimationFrame(frame);
+  }
+
+  function stop() {
+    running = false;
+    if (rafId) {
+      try { window.cancelAnimationFrame(rafId); } catch (e) {}
+      rafId = 0;
+    }
+  }
+
+  function resize() {
+    W = Math.max(1, window.innerWidth || 360);
+    H = Math.max(1, window.innerHeight || 640);
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    build();
+    if (reduced) draw();
+  }
+
+  function bindMQ(mq, fn) {
+    if (!mq) return;
+    try {
+      if (mq.addEventListener) mq.addEventListener('change', fn);
+      else if (mq.addListener) mq.addListener(fn);
+    } catch (e) {}
+  }
+
+  bindMQ(mqMotion, function () {
+    reduced = !!(mqMotion && mqMotion.matches);
+    if (reduced) { stop(); draw(); }
+    else start();
+  });
+  bindMQ(mqDark, function () {
+    dark = !!(mqDark && mqDark.matches);
+    if (reduced) draw();
+  });
+
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 120);
+  });
+  document.addEventListener('visibilitychange', function () {
+    lastT = 0;
+  });
+
+  resize();
+  if (!reduced) start();
+})();
+</script>
+</body>
+</html>
