@@ -831,7 +831,29 @@ button, input { font: inherit; }
         { time: '18:00', name: '카니쇼군', cat: '식당', tip: '18:30 예약(3인 예약) — 도착 후 호텔 프런트 통해 본점(011-222-2588) 실제 접수 여부 꼭 확인!' },
         { time: '20:30', name: '스스키노 이자카야', cat: '식당' },
         { time: '22:00', name: '편의점', cat: '쇼핑' },
-        { time: '22:30', name: '퀸테사 호텔', cat: '숙소' }
+        { time: '22:30', name: '퀸테사 호텔', cat: '숙소' },
+        /* 이동 연결 컷 (표시는 시간순 정렬, 기존 장소 인덱스는 그대로 유지) */
+        { time: '07:20', name: '집 출발 · 트렁크에 캐리어 싣는 컷', cat: '이동', shots: [
+          { title: '[출발] 트렁크에 캐리어 싣는 컷', quota: '가로 5~8초', meta: '뒤에서 한 발짝 떨어져 찍기 (출발 느낌 오프닝)' }
+        ] },
+        { time: '08:00', name: '인천대교 · 공항 도로 표지판', cat: '이동', shots: [
+          { title: '[이동] 인천대교 & 공항 도로 표지판', quota: '가로 5~10초', meta: '짝꿍이 조수석에서 촬영(운전 중 금지) · \'인천국제공항\' 이정표 전환 컷' }
+        ] },
+        { time: '08:30', name: '인천공항 출발 전광판 · 천장 안내판', cat: '이동', shots: [
+          { title: '[공항] 출발 전광판 & 천장 안내판', quota: '가로 3~5초', meta: '신치토세 편명 전광판 · \'출발/탑승구\' 안내판 (장면 전환 + 블로그 사진 겸용)' }
+        ] },
+        { time: '09:20', name: '탑승구 걷는 커피·여권 · 발/손', cat: '이동', shots: [
+          { title: '[탑승 전] 커피·여권 들고 탑승구 걷는 발/손', quota: '가로 5초', meta: '얼굴 노출 X · 탑승 직전 연결 컷' }
+        ] },
+        { time: '10:40', name: '기내 창밖 · 구름·눈 덮인 홋카이도 상공', cat: '이동', shots: [
+          { title: '[기내] 창밖 구름·눈 덮인 홋카이도 상공', quota: '가로 5~8초', meta: '이륙·착륙 직전 창밖 풍경 (기내 모드 ON · 여행 전환 컷)' }
+        ] },
+        { time: '13:05', name: '신치토세 지하 JR · 쾌속 에어포트 역명판·개찰구', cat: '기차', shots: [
+          { title: '[신치토세→삿포로] JR 쾌속 에어포트 역명판 & 개찰구', quota: '가로 3~5초', meta: '신치토세 지하역 안내판 · 표 찍기 · 기차 들어오는 컷' }
+        ] },
+        { time: '14:45', name: '삿포로 시내 이동 · 거리 표지판·눈길 발걸음', cat: '이동', shots: [
+          { title: '[시내 이동] 지하철·노면전차·횡단보도 & 거리 표지판', quota: '가로 3~5초', meta: '오도리/스스키노/하코다테 역명판 · 눈길 걷는 발/뒷모습' }
+        ] }
       ]
     },
     {
@@ -852,7 +874,11 @@ button, input { font: inherit; }
         { time: '18:30', name: '다루마 본점', cat: '식당' },
         { time: '20:30', name: '스스키노 이자카야', cat: '식당' },
         { time: '22:00', name: '편의점', cat: '쇼핑' },
-        { time: '22:30', name: '퀸테사 호텔', cat: '숙소' }
+        { time: '22:30', name: '퀸테사 호텔', cat: '숙소' },
+        /* 이동 연결 컷 (표시는 시간순 정렬, 기존 장소 인덱스는 그대로 유지) */
+        { time: '08:50', name: '삿포로역 JR 개찰구 · 오타루행 승강장', cat: '기차', shots: [
+          { title: '[이동] 삿포로↔오타루 JR 열차·역명판·차창', quota: '가로 3~5초', meta: '삿포로역·오타루역 개찰구·역명판 · 열차 입선 · 창밖 설경 (17:15 복귀 열차도 동일)' }
+        ] }
       ]
     },
     {
@@ -876,7 +902,14 @@ button, input { font: inherit; }
         { time: '20:15', name: '택시 이동', cat: '이동' },
         { time: '20:30', name: '이카세이 다이몬점', cat: '식당' },
         { time: '22:00', name: '편의점', cat: '쇼핑' },
-        { time: '22:30', name: '프리미어 호텔', cat: '숙소' }
+        { time: '22:30', name: '프리미어 호텔', cat: '숙소' },
+        /* 이동 연결 컷 (표시는 시간순 정렬, 기존 장소 인덱스는 그대로 유지) */
+        { time: '08:30', name: '특급 호쿠토 입선 · 역명판·차창 설경', cat: '기차', shots: [
+          { title: '[삿포로↔하코다테] 특급 호쿠토 열차·역명판·차창 설경', quota: '가로 5~8초', meta: '앞모습 입선 · 좌석/도시락 · 창밖 눈밭 달리는 컷' }
+        ] },
+        { time: '12:45', name: '하코다테 노면전차 · 역명판·정류장', cat: '이동', shots: [
+          { title: '[시내 이동] 지하철·노면전차·횡단보도 & 거리 표지판', quota: '가로 3~5초', meta: '오도리/스스키노/하코다테 역명판 · 눈길 걷는 발/뒷모습' }
+        ] }
       ]
     },
     {
@@ -895,7 +928,11 @@ button, input { font: inherit; }
         { time: '13:30', name: '하코다테공항', cat: '이동' },
         { time: '14:30', name: '면세점·기념품', cat: '쇼핑', tip: '2026.11부터 사후 환급제 — 영수증 합산 5,000엔+, 공항 키오스크 여권 스캔(비짓재팬웹 선택)' },
         { time: '16:30', name: '하코다테 → 인천', cat: '이동' },
-        { time: '19:30', name: '인천국제공항 도착', cat: '이동' }
+        { time: '19:30', name: '인천국제공항 도착', cat: '이동' },
+        /* 이동 연결 컷 (표시는 시간순 정렬, 기존 장소 인덱스는 그대로 유지) */
+        { time: '16:00', name: '하코다테공항 출국장 전광판 · 탑승구 안내판', cat: '이동', shots: [
+          { title: '[귀국] 하코다테공항 출국장 전광판 & 마지막 공항 인사', quota: '가로 5초', meta: '보안검색 전 면세·전광판 · 탑승구 안내판 (엔딩 전환 컷)' }
+        ] }
       ]
     }
   ];
@@ -1084,14 +1121,23 @@ button, input { font: inherit; }
     return OPEN_KEY + dayId + ':' + placeIdx;
   }
 
+  function placeGroups(place) {
+    if (place.shots && place.shots.length) {
+      return [{ key: 'move', label: '🎬 이동 연결 컷', items: place.shots }];
+    }
+    var tpl = TEMPLATES[place.cat] || {};
+    return CHECK_GROUPS.map(function (g) {
+      return { key: g.key, label: g.label, items: tpl[g.key] || [] };
+    });
+  }
+
   function placeStats(dayId, placeIdx) {
     var place = DAY_MAP[dayId].places[placeIdx];
-    var tpl = TEMPLATES[place.cat];
     var groups = {};
     var done = 0;
     var total = 0;
-    CHECK_GROUPS.forEach(function (g) {
-      var list = tpl[g.key];
+    placeGroups(place).forEach(function (g) {
+      var list = g.items;
       var gd = 0;
       for (var i = 0; i < list.length; i++) {
         if (store.get(dayItemKey(dayId, placeIdx, g.key, i)) === '1') gd++;
@@ -1139,7 +1185,6 @@ button, input { font: inherit; }
   }
 
   function renderPlace(dayId, place, idx) {
-    var tpl = TEMPLATES[place.cat];
     var isOpen = store.get(openKey(dayId, idx)) === '1';
     var ps = placeStats(dayId, idx);
     var bodyId = 'place-body-' + dayId + '-' + idx;
@@ -1157,18 +1202,21 @@ button, input { font: inherit; }
       html += '<p class="tip"><span class="tip-tag">현장 팁</span>' + esc(place.tip) + '</p>';
     }
 
-    CHECK_GROUPS.forEach(function (g) {
-      var items = tpl[g.key];
+    placeGroups(place).forEach(function (g) {
+      var items = g.items;
       var gs = ps.groups[g.key];
       html += '<div class="grp" data-grp="' + g.key + '">';
       html += '<div class="grp-head"><span class="grp-name">' + g.label + '</span><span class="grp-count js-grp-count">' + gs.done + '/' + gs.total + '</span></div>';
       html += '<div class="grp-list">';
-      items.forEach(function (text, i) {
+      items.forEach(function (item, i) {
+        var text = typeof item === 'string' ? item : item.title;
+        var quota = typeof item === 'string' ? '' : (item.quota || '');
+        var meta = typeof item === 'string' ? '' : (item.meta || '');
         var key = dayItemKey(dayId, idx, g.key, i);
         var checked = store.get(key) === '1';
         html += '<label class="row' + (checked ? ' done' : '') + '">';
         html += '<input type="checkbox" class="chk" data-key="' + esc(key) + '"' + (checked ? ' checked' : '') + '>';
-        html += '<span class="row-text"><span class="row-title">' + esc(text) + '</span></span>';
+        html += '<span class="row-text"><span class="row-title">' + esc(text) + (quota ? '<span class="quota">' + esc(quota) + '</span>' : '') + '</span>' + (meta ? '<span class="row-meta">' + esc(meta) + '</span>' : '') + '</span>';
         html += '</label>';
       });
       html += '</div></div>';
@@ -1193,9 +1241,16 @@ button, input { font: inherit; }
     html += '</section>';
 
     html += '<div class="place-list" style="margin-top:10px">';
-    day.places.forEach(function (place, idx) {
-      html += renderPlace(day.id, place, idx);
-    });
+    day.places
+      .map(function (place, idx) { return idx; })
+      .sort(function (a, b) {
+        var ta = day.places[a].time || '';
+        var tb = day.places[b].time || '';
+        return ta === tb ? a - b : (ta < tb ? -1 : 1);
+      })
+      .forEach(function (idx) {
+        html += renderPlace(day.id, day.places[idx], idx);
+      });
     html += '</div>';
     return html;
   }
